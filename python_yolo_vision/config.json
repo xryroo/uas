@@ -1,0 +1,93 @@
+{
+  "mqtt": {
+    "host": "broker.emqx.io",
+    "port": 1883,
+    "username": "",
+    "password": "",
+    "client_id": "python_yolo_smart_trash",
+    "topic_prefix": "smart_trash",
+    "keepalive_sec": 15,
+    "heartbeat_interval_sec": 5.0
+  },
+  "camera": {
+    "index": 0,
+    "width": 640,
+    "height": 480,
+    "flush_frames": 4,
+    "show_preview": true,
+    "window_name": "Smart Trash Bin - YOLO Vision"
+  },
+  "yolo": {
+    "model_path": "yolov8n.pt",
+    "confidence_threshold": 0.35,
+    "scan_attempts": 5,
+    "scan_attempt_delay_sec": 0.15,
+    "ignored_classes": [
+      "person",
+      "chair",
+      "couch",
+      "bed",
+      "dining table",
+      "tv",
+      "refrigerator",
+      "wall",
+      "door"
+    ],
+    "class_mapping": {
+      "ORGANIK": [
+        "banana",
+        "apple",
+        "orange",
+        "broccoli",
+        "carrot",
+        "sandwich",
+        "hot dog",
+        "pizza",
+        "donut",
+        "cake",
+        "potted plant",
+        "organik",
+        "organic",
+        "food",
+        "food_waste",
+        "fruit",
+        "vegetable",
+        "leaf",
+        "leaves",
+        "wood"
+      ],
+      "ANORGANIK": [
+        "bottle",
+        "cup",
+        "wine glass",
+        "fork",
+        "knife",
+        "spoon",
+        "bowl",
+        "scissors",
+        "toothbrush",
+        "cell phone",
+        "book",
+        "handbag",
+        "backpack",
+        "umbrella",
+        "vase",
+        "laptop",
+        "mouse",
+        "keyboard",
+        "remote",
+        "anorganik",
+        "inorganic",
+        "plastic",
+        "plastic_bottle",
+        "can",
+        "metal",
+        "glass",
+        "paper",
+        "cardboard",
+        "trash",
+        "styrofoam"
+      ]
+    }
+  }
+}

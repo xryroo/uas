@@ -1,0 +1,730 @@
+[
+  {
+    "id": "tab_smart_trash",
+    "type": "tab",
+    "label": "Smart Trash Bin IoT",
+    "disabled": false,
+    "info": "Sistem Tempat Sampah Pintar Pemilah Organik & Anorganik (ESP32 + Python YOLO + Node-RED Dashboard 2.0 + SQLite + Admin Panel)"
+  },
+  {
+    "id": "mqtt_broker_local",
+    "type": "mqtt-broker",
+    "name": "Mosquitto Local",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "nodered_smart_trash_dashboard",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "15",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": ""
+  },
+  {
+    "id": "sqlite_db_smart_trash",
+    "type": "sqlitedb",
+    "db": "smart_trash.db",
+    "mode": "RWC"
+  },
+  {
+    "id": "ui_base_smart_trash",
+    "type": "ui-base",
+    "name": "Smart Trash Bin Dashboard",
+    "path": "/smart-trash-bin",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "ui_theme_smart_trash",
+    "type": "ui-theme",
+    "name": "Smart Trash Modern Theme",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0f766e",
+      "bgPage": "#f1f5f9",
+      "groupBg": "#ffffff",
+      "groupOutline": "#e2e8f0"
+    },
+    "sizes": {
+      "pagePadding": "16px",
+      "groupGap": "16px",
+      "groupBorderRadius": "12px",
+      "widgetGap": "12px",
+      "density": "default"
+    }
+  },
+  {
+    "id": "ui_page_smart_trash",
+    "type": "ui-page",
+    "name": "Smart Trash Bin Monitor",
+    "ui": "ui_base_smart_trash",
+    "path": "/monitor",
+    "icon": "delete-variant",
+    "layout": "grid",
+    "theme": "ui_theme_smart_trash",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "ui_group_main",
+    "type": "ui-group",
+    "name": "Dashboard Utama",
+    "page": "ui_page_smart_trash",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "ui_page_smart_trash_admin",
+    "type": "ui-page",
+    "name": "Smart Trash Admin",
+    "ui": "ui_base_smart_trash",
+    "path": "/admin",
+    "icon": "shield-account",
+    "layout": "grid",
+    "theme": "ui_theme_smart_trash",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 2,
+    "className": "",
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "ui_group_admin",
+    "type": "ui-group",
+    "name": "Panel Admin Smart Trash",
+    "page": "ui_page_smart_trash_admin",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "inject_startup",
+    "type": "inject",
+    "z": "tab_smart_trash",
+    "name": "Startup Init SQLite",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.3",
+    "topic": "init",
+    "payload": "init",
+    "payloadType": "str",
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "fn_central_config"
+      ]
+    ]
+  },
+  {
+    "id": "inject_tick_2s",
+    "type": "inject",
+    "z": "tab_smart_trash",
+    "name": "Tick Refresh (2s)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "2",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1.2",
+    "topic": "tick",
+    "payload": "tick",
+    "payloadType": "str",
+    "x": 140,
+    "y": 140,
+    "wires": [
+      [
+        "fn_central_config"
+      ]
+    ]
+  },
+  {
+    "id": "fn_central_config",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Central Config & State Bootstrap",
+    "func": "// Konfigurasi terpusat sistem Smart Trash Bin\nconst CONFIG = {\n    mqttHost: \"127.0.0.1\",\n    mqttPort: 1883,\n    topicPrefix: \"smart_trash\",\n    heartbeatTimeoutMs: 15000,\n    historyLimit: 50,\n    adminPin: \"1234\",\n    adminSessionTtlMs: 2 * 60 * 60 * 1000\n};\n\nflow.set(\"appConfig\", CONFIG);\n\nlet state = flow.get(\"systemState\");\nif (!state) {\n    state = {\n        brokerConnected: Boolean(flow.get(\"brokerConnected\")),\n        esp32Online: false,\n        esp32LastSeen: 0,\n        esp32State: \"STANDBY\",\n        esp32UptimeMs: 0,\n        activeLed: \"YELLOW\",\n        buzzerActive: false,\n        wifiRssi: null,\n        pythonOnline: false,\n        pythonLastSeen: 0,\n        cameraReady: false,\n        pythonModel: \"yolov8n.pt\",\n        pythonUptimeS: 0,\n        lastScanLabel: \"-\",\n        lastScanCategory: \"-\",\n        lastScanConfidence: 0,\n        stats: {\n            totalToday: 0,\n            organicToday: 0,\n            inorganicToday: 0,\n            matchToday: 0,\n            mismatchToday: 0\n        },\n        history: [],\n        lastError: \"\"\n    };\n    flow.set(\"systemState\", state);\n}\n\nmsg.config = CONFIG;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 110,
+    "wires": [
+      [
+        "fn_lifecycle_router"
+      ]
+    ]
+  },
+  {
+    "id": "fn_lifecycle_router",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Lifecycle & Periodic Refresh",
+    "func": "const cfg = flow.get(\"appConfig\") || { heartbeatTimeoutMs: 15000, historyLimit: 50 };\nconst state = flow.get(\"systemState\");\nconst now = Date.now();\nconst dbInitialized = Boolean(flow.get(\"dbInitialized\"));\n\nif (msg.topic === \"init\" || !dbInitialized) {\n    return [{ _op: \"init\" }, null, null];\n}\n\n// Tick: check stale heartbeat timeouts\nif (state.esp32LastSeen > 0 && (now - state.esp32LastSeen) > cfg.heartbeatTimeoutMs) {\n    state.esp32Online = false;\n}\nif (state.pythonLastSeen > 0 && (now - state.pythonLastSeen) > cfg.heartbeatTimeoutMs) {\n    state.pythonOnline = false;\n}\nflow.set(\"systemState\", state);\n\n// Local date YYYY-MM-DD for today's statistics\nconst d = new Date();\nconst yyyy = d.getFullYear();\nconst mm = String(d.getMonth() + 1).padStart(2, \"0\");\nconst dd = String(d.getDate()).padStart(2, \"0\");\nconst todayStr = `${yyyy}-${mm}-${dd}`;\n\nconst statsMsg = {\n    _op: \"stats\",\n    params: {\n        $today: todayStr\n    }\n};\n\nconst uiMsg = {\n    payload: {\n        type: \"dashboard_state\",\n        state: state,\n        updatedAt: now\n    }\n};\n\nreturn [null, statsMsg, uiMsg];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 660,
+    "y": 110,
+    "wires": [
+      [
+        "sqlite_init"
+      ],
+      [
+        "sqlite_stats"
+      ],
+      [
+        "ui_template_dashboard",
+        "ui_template_admin"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_in_smart_trash",
+    "type": "mqtt in",
+    "z": "tab_smart_trash",
+    "name": "MQTT Sub smart_trash/#",
+    "topic": "smart_trash/#",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker_local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 300,
+    "wires": [
+      [
+        "fn_mqtt_controller"
+      ]
+    ]
+  },
+  {
+    "id": "status_mqtt_broker",
+    "type": "status",
+    "z": "tab_smart_trash",
+    "name": "MQTT Broker Status Monitor",
+    "scope": [
+      "mqtt_in_smart_trash",
+      "mqtt_out_smart_trash"
+    ],
+    "x": 160,
+    "y": 380,
+    "wires": [
+      [
+        "fn_broker_status"
+      ]
+    ]
+  },
+  {
+    "id": "fn_broker_status",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Update Broker Status",
+    "func": "if (!msg.status) {\n    return null;\n}\n\nconst statusText = String(msg.status.text || \"\").toLowerCase();\nconst connected = statusText.includes(\"connected\") && !statusText.includes(\"disconnected\");\nflow.set(\"brokerConnected\", connected);\n\nconst state = flow.get(\"systemState\");\nif (!state) {\n    return null;\n}\n\nstate.brokerConnected = connected;\nflow.set(\"systemState\", state);\n\nreturn {\n    payload: {\n        type: \"dashboard_state\",\n        state: state,\n        updatedAt: Date.now()\n    }\n};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 380,
+    "wires": [
+      [
+        "ui_template_dashboard",
+        "ui_template_admin"
+      ]
+    ]
+  },
+  {
+    "id": "fn_mqtt_controller",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "MQTT Controller & SQLite Builder",
+    "func": "const cfg = flow.get(\"appConfig\") || { topicPrefix: \"smart_trash\" };\nlet state = flow.get(\"systemState\");\nif (!state) {\n    return [null, null];\n}\n\nconst prefix = String(cfg.topicPrefix || \"smart_trash\").replace(/\\/$/, \"\") + \"/\";\nconst topic = String(msg.topic || \"\");\nif (!topic.startsWith(prefix)) {\n    return [null, null];\n}\n\nconst subtopic = topic.slice(prefix.length);\nconst now = Date.now();\nstate.brokerConnected = true;\nflow.set(\"brokerConnected\", true);\n\nlet data = msg.payload;\nif (typeof data === \"string\") {\n    const trimmed = data.trim();\n    if (trimmed.startsWith(\"{\") || trimmed.startsWith(\"[\")) {\n        try {\n            data = JSON.parse(trimmed);\n        } catch (e) {\n            // Keep raw string if not valid JSON\n        }\n    }\n}\n\nlet sqlInsertMsg = null;\nlet uiAlertMsg = null;\n\nswitch (subtopic) {\n    case \"availability/esp32\": {\n        const online = String(data).trim().toLowerCase() === \"online\";\n        state.esp32Online = online;\n        if (online) {\n            state.esp32LastSeen = now;\n        } else {\n            state.esp32State = \"OFFLINE\";\n        }\n        break;\n    }\n\n    case \"availability/python\": {\n        const online = String(data).trim().toLowerCase() === \"online\";\n        state.pythonOnline = online;\n        if (online) {\n            state.pythonLastSeen = now;\n        } else {\n            state.cameraReady = false;\n        }\n        break;\n    }\n\n    case \"esp32/status\": {\n        if (data && typeof data === \"object\") {\n            state.esp32Online = String(data.status || \"online\").toLowerCase() === \"online\";\n            state.esp32LastSeen = now;\n            state.esp32State = data.state || state.esp32State;\n            state.activeLed = data.led || state.activeLed;\n            state.buzzerActive = Boolean(data.buzzer);\n            if (typeof data.wifi_rssi === \"number\") {\n                state.wifiRssi = data.wifi_rssi;\n            }\n            if (typeof data.uptime_ms === \"number\") {\n                state.esp32UptimeMs = data.uptime_ms;\n            }\n        }\n        break;\n    }\n\n    case \"python/status\": {\n        if (data && typeof data === \"object\") {\n            state.pythonOnline = String(data.status || \"online\").toLowerCase() === \"online\";\n            state.pythonLastSeen = now;\n            state.cameraReady = Boolean(data.camera_ready);\n            state.pythonModel = data.model || state.pythonModel;\n            if (typeof data.uptime_s === \"number\") {\n                state.pythonUptimeS = data.uptime_s;\n            }\n            if (data.last_label) state.lastScanLabel = data.last_label;\n            if (data.last_category) state.lastScanCategory = data.last_category;\n            if (typeof data.last_confidence === \"number\") state.lastScanConfidence = data.last_confidence;\n        }\n        break;\n    }\n\n    case \"scan/request\": {\n        state.esp32State = \"SCANNING\";\n        state.activeLed = \"YELLOW_BLINK\";\n        break;\n    }\n\n    case \"scan/result\": {\n        if (data && typeof data === \"object\") {\n            state.lastScanLabel = data.detected_label || \"-\";\n            state.lastScanCategory = data.category || \"UNKNOWN\";\n            state.lastScanConfidence = Number(data.confidence || 0);\n        }\n        break;\n    }\n\n    case \"disposal/event\": {\n        if (data && typeof data === \"object\") {\n            const detectedType = String(data.detected_type || \"UNKNOWN\").toUpperCase();\n            const detectedLabel = String(data.detected_label || \"\");\n            const confidence = Number(data.confidence || 0);\n            const binUsed = String(data.bin_used || \"UNKNOWN\").toUpperCase();\n            const complianceStatus = String(data.compliance_status || \"TIDAK_SESUAI\").toUpperCase();\n            const requestId = String(data.request_id || \"\");\n\n            const d = new Date();\n            const pad = (n) => String(n).padStart(2, \"0\");\n            const disposalTime = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;\n\n            sqlInsertMsg = {\n                _op: \"insert\",\n                params: {\n                    $disposal_time: disposalTime,\n                    $request_id: requestId,\n                    $detected_type: detectedType,\n                    $detected_label: detectedLabel,\n                    $confidence: confidence,\n                    $bin_used: binUsed,\n                    $compliance_status: complianceStatus\n                }\n            };\n\n            uiAlertMsg = {\n                payload: {\n                    type: \"disposal_alert\",\n                    event: {\n                        disposal_time: disposalTime,\n                        detected_type: detectedType,\n                        detected_label: detectedLabel,\n                        confidence: confidence,\n                        bin_used: binUsed,\n                        compliance_status: complianceStatus\n                    }\n                }\n            };\n        }\n        break;\n    }\n\n    default:\n        break;\n}\n\nflow.set(\"systemState\", state);\n\nconst uiStateMsg = {\n    payload: {\n        type: \"dashboard_state\",\n        state: state,\n        updatedAt: now\n    }\n};\n\nreturn [sqlInsertMsg, uiAlertMsg ? [uiStateMsg, uiAlertMsg] : uiStateMsg];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 300,
+    "wires": [
+      [
+        "sqlite_insert"
+      ],
+      [
+        "ui_template_dashboard",
+        "ui_template_admin"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_init",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "fixed",
+    "sql": "CREATE TABLE IF NOT EXISTS disposal_logs (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    disposal_time TEXT NOT NULL,\n    request_id TEXT,\n    detected_type TEXT NOT NULL,\n    detected_label TEXT,\n    confidence REAL DEFAULT 0,\n    bin_used TEXT NOT NULL,\n    compliance_status TEXT NOT NULL\n);",
+    "name": "SQLite Init Table",
+    "x": 920,
+    "y": 60,
+    "wires": [
+      [
+        "fn_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_stats",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "prepared",
+    "sql": "SELECT\n    COUNT(*) AS totalToday,\n    COALESCE(SUM(CASE WHEN detected_type = 'ORGANIK' THEN 1 ELSE 0 END), 0) AS organicToday,\n    COALESCE(SUM(CASE WHEN detected_type = 'ANORGANIK' THEN 1 ELSE 0 END), 0) AS inorganicToday,\n    COALESCE(SUM(CASE WHEN compliance_status = 'SESUAI' THEN 1 ELSE 0 END), 0) AS matchToday,\n    COALESCE(SUM(CASE WHEN compliance_status = 'TIDAK_SESUAI' THEN 1 ELSE 0 END), 0) AS mismatchToday\nFROM disposal_logs\nWHERE substr(disposal_time, 1, 10) = $today;",
+    "name": "SQLite Query Stats",
+    "x": 920,
+    "y": 120,
+    "wires": [
+      [
+        "fn_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_history",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "prepared",
+    "sql": "SELECT id, disposal_time, detected_type, detected_label, confidence, bin_used, compliance_status\nFROM disposal_logs\nORDER BY id DESC\nLIMIT CAST($limit AS INTEGER);",
+    "name": "SQLite Query History",
+    "x": 930,
+    "y": 180,
+    "wires": [
+      [
+        "fn_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_insert",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "prepared",
+    "sql": "INSERT INTO disposal_logs (\n    disposal_time,\n    request_id,\n    detected_type,\n    detected_label,\n    confidence,\n    bin_used,\n    compliance_status\n) VALUES ($disposal_time, $request_id, $detected_type, $detected_label, $confidence, $bin_used, $compliance_status);",
+    "name": "SQLite Insert Log",
+    "x": 920,
+    "y": 240,
+    "wires": [
+      [
+        "fn_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "fn_sqlite_postprocess",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Process SQLite Results",
+    "func": "const cfg = flow.get(\"appConfig\") || { historyLimit: 50 };\nconst state = flow.get(\"systemState\");\nconst op = msg._op;\n\nconst buildTodayStatsMsg = () => {\n    const d = new Date();\n    const yyyy = d.getFullYear();\n    const mm = String(d.getMonth() + 1).padStart(2, \"0\");\n    const dd = String(d.getDate()).padStart(2, \"0\");\n    return {\n        _op: \"stats\",\n        params: {\n            $today: `${yyyy}-${mm}-${dd}`\n        }\n    };\n};\n\nif (op === \"init\") {\n    flow.set(\"dbInitialized\", true);\n    return [buildTodayStatsMsg(), null, null];\n}\n\nif (op === \"insert\") {\n    return [buildTodayStatsMsg(), null, null];\n}\n\nif (op === \"stats\") {\n    const row = Array.isArray(msg.payload) && msg.payload.length > 0 ? msg.payload[0] : {};\n    state.stats = {\n        totalToday: Number(row.totalToday || 0),\n        organicToday: Number(row.organicToday || 0),\n        inorganicToday: Number(row.inorganicToday || 0),\n        matchToday: Number(row.matchToday || 0),\n        mismatchToday: Number(row.mismatchToday || 0)\n    };\n    state.lastError = \"\";\n    flow.set(\"systemState\", state);\n\n    return [\n        null,\n        {\n            _op: \"history\",\n            params: {\n                $limit: Number(cfg.historyLimit || 50)\n            }\n        },\n        null\n    ];\n}\n\nif (op === \"history\") {\n    state.history = Array.isArray(msg.payload) ? msg.payload : [];\n    state.lastError = \"\";\n    flow.set(\"systemState\", state);\n\n    return [\n        null,\n        null,\n        {\n            payload: {\n                type: \"dashboard_state\",\n                state: state,\n                updatedAt: Date.now()\n            }\n        }\n    ];\n}\n\nreturn [null, null, null];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 920,
+    "y": 320,
+    "wires": [
+      [
+        "sqlite_stats"
+      ],
+      [
+        "sqlite_history"
+      ],
+      [
+        "ui_template_dashboard",
+        "ui_template_admin"
+      ]
+    ]
+  },
+  {
+    "id": "catch_sqlite",
+    "type": "catch",
+    "z": "tab_smart_trash",
+    "name": "Catch SQLite Errors",
+    "scope": [
+      "sqlite_init",
+      "sqlite_stats",
+      "sqlite_history",
+      "sqlite_insert",
+      "sqlite_admin_logs",
+      "sqlite_admin_trends",
+      "sqlite_admin_summary",
+      "sqlite_admin_delete",
+      "sqlite_admin_reset"
+    ],
+    "uncaught": false,
+    "x": 650,
+    "y": 210,
+    "wires": [
+      [
+        "fn_handle_db_error"
+      ]
+    ]
+  },
+  {
+    "id": "fn_handle_db_error",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Format DB Error for UI",
+    "func": "const state = flow.get(\"systemState\") || {};\nconst errMsg = msg.error && msg.error.message ? msg.error.message : \"Unknown SQLite error\";\nnode.error(\"SQLite Error: \" + errMsg, msg);\nstate.lastError = errMsg;\nflow.set(\"systemState\", state);\n\nreturn {\n    payload: {\n        type: \"dashboard_state\",\n        state: state,\n        updatedAt: Date.now()\n    }\n};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 660,
+    "y": 380,
+    "wires": [
+      [
+        "ui_template_dashboard",
+        "ui_template_admin"
+      ]
+    ]
+  },
+  {
+    "id": "fn_ui_action_handler",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Handle Dashboard Actions",
+    "func": "const cfg = flow.get(\"appConfig\") || { topicPrefix: \"smart_trash\" };\nconst prefix = String(cfg.topicPrefix || \"smart_trash\").replace(/\\/$/, \"\");\nconst action = msg.payload && msg.payload.action ? msg.payload.action : \"\";\n\nif (action === \"trigger_scan\") {\n    const now = Date.now();\n    return [\n        {\n            topic: `${prefix}/scan/request`,\n            payload: JSON.stringify({\n                event: \"scan_request\",\n                request_id: `dash_${now}`,\n                timestamp_ms: now\n            })\n        },\n        null\n    ];\n}\n\nif (action === \"refresh\") {\n    return [null, { topic: \"tick\", payload: \"tick\" }];\n}\n\nreturn [null, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 470,
+    "wires": [
+      [
+        "mqtt_out_smart_trash"
+      ],
+      [
+        "fn_central_config"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_out_smart_trash",
+    "type": "mqtt out",
+    "z": "tab_smart_trash",
+    "name": "MQTT Pub Command",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqtt_broker_local",
+    "x": 700,
+    "y": 470,
+    "wires": []
+  },
+  {
+    "id": "fn_admin_controller",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Admin Auth & Query Controller",
+    "func": "const cfg = flow.get(\"appConfig\") || { adminPin: \"1234\", adminSessionTtlMs: 7200000 };\nconst p = msg.payload || {};\nconst action = String(p.action || \"\");\nconst now = Date.now();\n\nlet sessions = flow.get(\"adminSessions\") || {};\n// Prune expired sessions\nfor (const k of Object.keys(sessions)) {\n    if ((now - sessions[k]) > (cfg.adminSessionTtlMs || 7200000)) {\n        delete sessions[k];\n    }\n}\n\nconst isValidToken = (tok) => Boolean(tok && sessions[tok]);\n\nconst buildLogsQuery = (f) => {\n    const filters = f || {};\n    return {\n        _op: \"admin_logs\",\n        params: {\n            $startDate: String(filters.startDate || \"\").trim(),\n            $endDate: String(filters.endDate || \"\").trim(),\n            $type: String(filters.type || \"ALL\").toUpperCase(),\n            $status: String(filters.status || \"ALL\").toUpperCase(),\n            $search: String(filters.search || \"\").trim()\n        }\n    };\n};\n\nif (action === \"login\") {\n    const pin = String(p.pin || \"\").trim();\n    if (pin !== String(cfg.adminPin || \"1234\")) {\n        flow.set(\"adminSessions\", sessions);\n        return [null, null, null, null, null, {\n            payload: {\n                type: \"admin_auth\",\n                authenticated: false,\n                error: \"PIN Admin salah!\"\n            }\n        }];\n    }\n    const token = Math.random().toString(36).slice(2) + \"_\" + now.toString(36);\n    sessions[token] = now;\n    flow.set(\"adminSessions\", sessions);\n    return [\n        buildLogsQuery(p.filters),\n        { _op: \"admin_trends\" },\n        { _op: \"admin_summary\" },\n        null,\n        null,\n        {\n            payload: {\n                type: \"admin_auth\",\n                authenticated: true,\n                token: token,\n                error: \"\"\n            }\n        }\n    ];\n}\n\nif (action === \"logout\") {\n    if (p.token && sessions[p.token]) {\n        delete sessions[p.token];\n        flow.set(\"adminSessions\", sessions);\n    }\n    return [null, null, null, null, null, {\n        payload: {\n            type: \"admin_auth\",\n            authenticated: false,\n            token: \"\",\n            error: \"\"\n        }\n    }];\n}\n\nif (action === \"verify_session\") {\n    const ok = isValidToken(p.token);\n    flow.set(\"adminSessions\", sessions);\n    if (!ok) {\n        return [null, null, null, null, null, {\n            payload: {\n                type: \"admin_auth\",\n                authenticated: false,\n                token: \"\",\n                error: \"\"\n            }\n        }];\n    }\n    return [\n        buildLogsQuery(p.filters),\n        { _op: \"admin_trends\" },\n        { _op: \"admin_summary\" },\n        null,\n        null,\n        {\n            payload: {\n                type: \"admin_auth\",\n                authenticated: true,\n                token: p.token,\n                error: \"\"\n            }\n        }\n    ];\n}\n\n// All actions below require valid Admin session token\nif (!isValidToken(p.token)) {\n    flow.set(\"adminSessions\", sessions);\n    return [null, null, null, null, null, {\n        payload: {\n            type: \"admin_auth\",\n            authenticated: false,\n            token: \"\",\n            error: \"Sesi admin berakhir. Silakan masukkan PIN kembali.\"\n        }\n    }];\n}\n\nsessions[p.token] = now;\nflow.set(\"adminSessions\", sessions);\n\nif (action === \"admin_query\") {\n    return [\n        buildLogsQuery(p.filters),\n        { _op: \"admin_trends\" },\n        { _op: \"admin_summary\" },\n        null,\n        null,\n        null\n    ];\n}\n\nif (action === \"delete_log\") {\n    const idNum = Number(p.id);\n    if (!Number.isInteger(idNum) || idNum <= 0) {\n        return [null, null, null, null, null, null];\n    }\n    return [\n        null,\n        null,\n        null,\n        {\n            _op: \"admin_delete\",\n            params: { $id: idNum }\n        },\n        null,\n        null\n    ];\n}\n\nif (action === \"reset_logs\") {\n    return [null, null, null, null, { _op: \"admin_reset\" }, null];\n}\n\nreturn [null, null, null, null, null, null];",
+    "outputs": 6,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 640,
+    "wires": [
+      [
+        "sqlite_admin_logs"
+      ],
+      [
+        "sqlite_admin_trends"
+      ],
+      [
+        "sqlite_admin_summary"
+      ],
+      [
+        "sqlite_admin_delete"
+      ],
+      [
+        "sqlite_admin_reset"
+      ],
+      [
+        "ui_template_admin"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_admin_logs",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "prepared",
+    "sql": "SELECT id, disposal_time, request_id, detected_type, detected_label, confidence, bin_used, compliance_status\nFROM disposal_logs\nWHERE ($startDate = '' OR substr(disposal_time, 1, 10) >= $startDate)\n  AND ($endDate = '' OR substr(disposal_time, 1, 10) <= $endDate)\n  AND ($type = 'ALL' OR detected_type = $type)\n  AND ($status = 'ALL' OR compliance_status = $status)\n  AND ($search = '' OR LOWER(COALESCE(detected_label, '')) LIKE LOWER('%' || $search || '%'))\nORDER BY id DESC\nLIMIT 500;",
+    "name": "SQLite Admin Filter Logs",
+    "x": 760,
+    "y": 540,
+    "wires": [
+      [
+        "fn_admin_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_admin_trends",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "fixed",
+    "sql": "SELECT\n    substr(disposal_time, 1, 10) AS day,\n    COUNT(*) AS total,\n    COALESCE(SUM(CASE WHEN detected_type = 'ORGANIK' THEN 1 ELSE 0 END), 0) AS organic,\n    COALESCE(SUM(CASE WHEN detected_type = 'ANORGANIK' THEN 1 ELSE 0 END), 0) AS inorganic,\n    COALESCE(SUM(CASE WHEN compliance_status = 'SESUAI' THEN 1 ELSE 0 END), 0) AS match_count,\n    COALESCE(SUM(CASE WHEN compliance_status = 'TIDAK_SESUAI' THEN 1 ELSE 0 END), 0) AS mismatch_count\nFROM disposal_logs\nGROUP BY substr(disposal_time, 1, 10)\nORDER BY day DESC\nLIMIT 7;",
+    "name": "SQLite Admin 7-Day Trends",
+    "x": 770,
+    "y": 600,
+    "wires": [
+      [
+        "fn_admin_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_admin_summary",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "fixed",
+    "sql": "SELECT\n    COUNT(*) AS totalAll,\n    COALESCE(SUM(CASE WHEN detected_type = 'ORGANIK' THEN 1 ELSE 0 END), 0) AS organicAll,\n    COALESCE(SUM(CASE WHEN detected_type = 'ANORGANIK' THEN 1 ELSE 0 END), 0) AS inorganicAll,\n    COALESCE(SUM(CASE WHEN compliance_status = 'SESUAI' THEN 1 ELSE 0 END), 0) AS matchAll,\n    COALESCE(SUM(CASE WHEN compliance_status = 'TIDAK_SESUAI' THEN 1 ELSE 0 END), 0) AS mismatchAll\nFROM disposal_logs;",
+    "name": "SQLite Admin Lifetime Summary",
+    "x": 780,
+    "y": 660,
+    "wires": [
+      [
+        "fn_admin_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_admin_delete",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "prepared",
+    "sql": "DELETE FROM disposal_logs WHERE id = CAST($id AS INTEGER);",
+    "name": "SQLite Admin Delete Row",
+    "x": 760,
+    "y": 720,
+    "wires": [
+      [
+        "fn_admin_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "sqlite_admin_reset",
+    "type": "sqlite",
+    "z": "tab_smart_trash",
+    "mydb": "sqlite_db_smart_trash",
+    "sqlquery": "fixed",
+    "sql": "DELETE FROM disposal_logs;",
+    "name": "SQLite Admin Reset All Logs",
+    "x": 770,
+    "y": 780,
+    "wires": [
+      [
+        "fn_admin_sqlite_postprocess"
+      ]
+    ]
+  },
+  {
+    "id": "fn_admin_sqlite_postprocess",
+    "type": "function",
+    "z": "tab_smart_trash",
+    "name": "Process Admin SQLite Results",
+    "func": "const op = msg._op;\n\nif (op === \"admin_logs\") {\n    return [{\n        payload: {\n            type: \"admin_logs\",\n            rows: Array.isArray(msg.payload) ? msg.payload : []\n        }\n    }, null];\n}\n\nif (op === \"admin_trends\") {\n    const raw = Array.isArray(msg.payload) ? msg.payload : [];\n    // Sort chronologically ascending for chart\n    const trends = raw.slice().reverse();\n    return [{\n        payload: {\n            type: \"admin_trends\",\n            trends: trends\n        }\n    }, null];\n}\n\nif (op === \"admin_summary\") {\n    const row = Array.isArray(msg.payload) && msg.payload.length > 0 ? msg.payload[0] : {};\n    return [{\n        payload: {\n            type: \"admin_summary\",\n            summary: {\n                totalAll: Number(row.totalAll || 0),\n                organicAll: Number(row.organicAll || 0),\n                inorganicAll: Number(row.inorganicAll || 0),\n                matchAll: Number(row.matchAll || 0),\n                mismatchAll: Number(row.mismatchAll || 0)\n            }\n        }\n    }, null];\n}\n\nif (op === \"admin_delete\" || op === \"admin_reset\") {\n    return [\n        {\n            payload: {\n                type: \"admin_action_done\",\n                action: op\n            }\n        },\n        {\n            topic: \"tick\",\n            payload: \"tick\"\n        }\n    ];\n}\n\nreturn [null, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1060,
+    "y": 640,
+    "wires": [
+      [
+        "ui_template_admin"
+      ],
+      [
+        "fn_central_config"
+      ]
+    ]
+  },
+  {
+    "id": "ui_template_dashboard",
+    "type": "ui-template",
+    "z": "tab_smart_trash",
+    "group": "ui_group_main",
+    "page": "",
+    "ui": "",
+    "name": "Smart Trash Bin Dashboard 2.0",
+    "order": 1,
+    "width": 12,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n  <div class=\"stb-wrapper\">\n    <!-- Header -->\n    <div class=\"stb-header\">\n      <div>\n        <h1 class=\"stb-title\">Smart Trash Bin Monitor</h1>\n        <p class=\"stb-subtitle\">Sistem Pemilah Sampah Pintar Organik &amp; Anorganik (ESP32 + YOLO + SQLite)</p>\n      </div>\n      <div class=\"stb-actions\">\n        <button class=\"stb-btn stb-btn-secondary\" @click=\"refreshData\">Refresh Data</button>\n        <button class=\"stb-btn stb-btn-primary\" @click=\"triggerRemoteScan\">Test Scan Kamera</button>\n      </div>\n    </div>\n\n    <!-- Error Banner -->\n    <div v-if=\"state.lastError\" class=\"stb-error-banner\">\n      <strong>SQLite Error:</strong> {{ state.lastError }}\n    </div>\n\n    <!-- Connection & Hardware Status Row -->\n    <div class=\"stb-grid-4\">\n      <div class=\"stb-card\">\n        <div class=\"stb-card-label\">MQTT Broker</div>\n        <div class=\"stb-status-row\">\n          <span :class=\"['stb-dot', state.brokerConnected ? 'dot-green' : 'dot-red']\"></span>\n          <span class=\"stb-status-text\">{{ state.brokerConnected ? 'Connected' : 'Disconnected' }}</span>\n        </div>\n        <div class=\"stb-meta\">Mosquitto / Broker Port 1883</div>\n      </div>\n\n      <div class=\"stb-card\">\n        <div class=\"stb-card-label\">ESP32 Edge</div>\n        <div class=\"stb-status-row\">\n          <span :class=\"['stb-dot', state.esp32Online ? 'dot-green' : 'dot-red']\"></span>\n          <span class=\"stb-status-text\">{{ state.esp32Online ? 'Online' : 'Offline' }}</span>\n        </div>\n        <div class=\"stb-meta\">\n          State: <strong>{{ state.esp32State }}</strong>\n          <span v-if=\"state.wifiRssi !== null\"> | RSSI: {{ state.wifiRssi }} dBm</span>\n        </div>\n      </div>\n\n      <div class=\"stb-card\">\n        <div class=\"stb-card-label\">Python YOLO Vision</div>\n        <div class=\"stb-status-row\">\n          <span :class=\"['stb-dot', state.pythonOnline ? 'dot-green' : 'dot-red']\"></span>\n          <span class=\"stb-status-text\">{{ state.pythonOnline ? 'Online' : 'Offline' }}</span>\n        </div>\n        <div class=\"stb-meta\">\n          Kamera: {{ state.cameraReady ? 'Aktif' : 'Tidak Siap' }} | Last: {{ state.lastScanCategory }}\n        </div>\n      </div>\n\n      <div class=\"stb-card\">\n        <div class=\"stb-card-label\">Indikator Traffic LED</div>\n        <div class=\"stb-led-strip\">\n          <div :class=\"['stb-led led-red', isRedActive ? 'led-on' : '']\" title=\"Merah (Tidak Sesuai)\"></div>\n          <div :class=\"['stb-led led-yellow', isYellowActive ? 'led-on' : '', isYellowBlinking ? 'led-blink' : '']\" title=\"Kuning (Siaga / Scanning)\"></div>\n          <div :class=\"['stb-led led-green', isGreenActive ? 'led-on' : '']\" title=\"Hijau (Sesuai)\"></div>\n          <span class=\"stb-led-name\">{{ ledText }}</span>\n        </div>\n        <div class=\"stb-meta\">Buzzer: {{ state.buzzerActive ? 'BUNYI (PERINGATAN)' : 'Mati' }}</div>\n      </div>\n    </div>\n\n    <!-- Daily Statistics Row -->\n    <div class=\"stb-grid-4 stb-mt\">\n      <div class=\"stb-stat-card stat-total\">\n        <div class=\"stb-stat-label\">Total Pembuangan Hari Ini</div>\n        <div class=\"stb-stat-value\">{{ state.stats.totalToday }}</div>\n      </div>\n      <div class=\"stb-stat-card stat-organic\">\n        <div class=\"stb-stat-label\">Organik vs Anorganik</div>\n        <div class=\"stb-stat-value\">\n          <span class=\"text-green\">{{ state.stats.organicToday }}</span>\n          <span class=\"text-muted\"> / </span>\n          <span class=\"text-blue\">{{ state.stats.inorganicToday }}</span>\n        </div>\n        <div class=\"stb-meta\">Organik (kiri) vs Anorganik (kanan)</div>\n      </div>\n      <div class=\"stb-stat-card stat-match\">\n        <div class=\"stb-stat-label\">Pembuangan Sesuai</div>\n        <div class=\"stb-stat-value text-green\">{{ state.stats.matchToday }}</div>\n      </div>\n      <div class=\"stb-stat-card stat-mismatch\">\n        <div class=\"stb-stat-label\">Pembuangan Tidak Sesuai</div>\n        <div class=\"stb-stat-value text-red\">{{ state.stats.mismatchToday }}</div>\n      </div>\n    </div>\n\n    <!-- History Table -->\n    <div class=\"stb-card stb-mt\">\n      <div class=\"stb-table-header\">\n        <div>\n          <h2 class=\"stb-section-title\">Riwayat Aktivitas Pembuangan Sampah</h2>\n          <p class=\"stb-meta\">Menampilkan maksimal 50 log terbaru dari SQLite</p>\n        </div>\n        <div class=\"stb-last-scan\" v-if=\"state.lastScanLabel && state.lastScanLabel !== '-'\">\n          Deteksi Terakhir: <strong>{{ state.lastScanLabel }}</strong> ({{ state.lastScanCategory }})\n        </div>\n      </div>\n\n      <div class=\"stb-table-scroll\">\n        <table class=\"stb-table\">\n          <thead>\n            <tr>\n              <th>Tanggal &amp; Waktu</th>\n              <th>Hasil Kamera (YOLO)</th>\n              <th>Objek Terdeteksi</th>\n              <th>Tempat Sampah</th>\n              <th>Status Kesesuaian</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr v-if=\"!state.history || state.history.length === 0\">\n              <td colspan=\"5\" class=\"stb-empty\">Belum ada aktivitas pembuangan sampah yang tercatat.</td>\n            </tr>\n            <tr v-for=\"row in state.history\" :key=\"row.id\">\n              <td>{{ row.disposal_time }}</td>\n              <td>\n                <span :class=\"['stb-badge', row.detected_type === 'ORGANIK' ? 'badge-organic' : 'badge-inorganic']\">\n                  {{ row.detected_type }}\n                </span>\n              </td>\n              <td>\n                {{ row.detected_label || '-' }}\n                <span v-if=\"row.confidence\" class=\"stb-conf\">({{ Math.round(row.confidence * 100) }}%)</span>\n              </td>\n              <td>\n                <span :class=\"['stb-badge', row.bin_used === 'ORGANIK' ? 'badge-organic' : 'badge-inorganic']\">\n                  {{ row.bin_used }}\n                </span>\n              </td>\n              <td>\n                <span :class=\"['stb-badge', row.compliance_status === 'SESUAI' ? 'badge-ok' : 'badge-wrong']\">\n                  {{ row.compliance_status === 'SESUAI' ? 'SESUAI' : 'TIDAK SESUAI' }}\n                </span>\n              </td>\n            </tr>\n          </tbody>\n        </table>\n      </div>\n    </div>\n\n    <!-- Fallback Alert Modal (when SweetAlert2 CDN is offline) -->\n    <div v-if=\"fallbackModal.visible\" class=\"stb-modal-backdrop\">\n      <div class=\"stb-modal\">\n        <div class=\"stb-modal-icon\">!</div>\n        <h3 class=\"stb-modal-title\">Peringatan Pembuangan Salah!</h3>\n        <p class=\"stb-modal-body\">{{ fallbackModal.message }}</p>\n        <button class=\"stb-btn stb-btn-danger\" @click=\"fallbackModal.visible = false\">Tutup</button>\n      </div>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      state: {\n        brokerConnected: false,\n        esp32Online: false,\n        esp32State: \"STANDBY\",\n        activeLed: \"YELLOW\",\n        buzzerActive: false,\n        wifiRssi: null,\n        pythonOnline: false,\n        cameraReady: false,\n        lastScanLabel: \"-\",\n        lastScanCategory: \"-\",\n        stats: {\n          totalToday: 0,\n          organicToday: 0,\n          inorganicToday: 0,\n          matchToday: 0,\n          mismatchToday: 0\n        },\n        history: [],\n        lastError: \"\"\n      },\n      fallbackModal: {\n        visible: false,\n        message: \"\"\n      }\n    };\n  },\n  computed: {\n    isRedActive() {\n      return this.state.activeLed === \"RED\";\n    },\n    isYellowActive() {\n      return this.state.activeLed === \"YELLOW\" || this.state.activeLed === \"YELLOW_BLINK\";\n    },\n    isYellowBlinking() {\n      return this.state.activeLed === \"YELLOW_BLINK\";\n    },\n    isGreenActive() {\n      return this.state.activeLed === \"GREEN\";\n    },\n    ledText() {\n      switch (this.state.activeLed) {\n        case \"RED\": return \"MERAH (Salah)\";\n        case \"GREEN\": return \"HIJAU (Sesuai)\";\n        case \"YELLOW_BLINK\": return \"KUNING (Memindai)\";\n        case \"YELLOW\": return \"KUNING (Siaga)\";\n        default: return this.state.activeLed || \"-\";\n      }\n    }\n  },\n  watch: {\n    msg: {\n      deep: true,\n      handler(newMsg) {\n        if (!newMsg || !newMsg.payload) return;\n        const data = newMsg.payload;\n        if (data.type === \"dashboard_state\" && data.state) {\n          this.state = { ...this.state, ...data.state };\n        } else if (data.type === \"disposal_alert\" && data.event) {\n          this.handleDisposalAlert(data.event);\n        }\n      }\n    }\n  },\n  mounted() {\n    this.loadSweetAlert();\n    this.refreshData();\n  },\n  methods: {\n    loadSweetAlert() {\n      if (typeof window !== \"undefined\" && !window.Swal && !document.getElementById(\"swal2-cdn-script\")) {\n        const script = document.createElement(\"script\");\n        script.id = \"swal2-cdn-script\";\n        script.src = \"https://cdn.jsdelivr.net/npm/sweetalert2@11\";\n        script.async = true;\n        document.head.appendChild(script);\n      }\n    },\n    handleDisposalAlert(ev) {\n      if (ev.compliance_status === \"TIDAK_SESUAI\") {\n        const detailText = `Sampah terdeteksi ${ev.detected_type} (${ev.detected_label || \"objek\"}), tetapi dibuang ke tempat sampah ${ev.bin_used}!`;\n        if (typeof window !== \"undefined\" && window.Swal) {\n          window.Swal.fire({\n            icon: \"error\",\n            title: \"Pembuangan Tidak Sesuai!\",\n            text: detailText,\n            confirmButtonColor: \"#dc2626\",\n            confirmButtonText: \"Mengerti\",\n            timer: 6000,\n            timerProgressBar: true\n          });\n        } else {\n          this.fallbackModal.message = detailText;\n          this.fallbackModal.visible = true;\n        }\n      } else if (ev.compliance_status === \"SESUAI\" && typeof window !== \"undefined\" && window.Swal) {\n        window.Swal.fire({\n          toast: true,\n          position: \"top-end\",\n          icon: \"success\",\n          title: `Pembuangan Sesuai (${ev.detected_type})`,\n          showConfirmButton: false,\n          timer: 3000,\n          timerProgressBar: true\n        });\n      }\n    },\n    triggerRemoteScan() {\n      this.send({ payload: { action: \"trigger_scan\" } });\n    },\n    refreshData() {\n      this.send({ payload: { action: \"refresh\" } });\n    }\n  }\n};\n</script>\n\n<style>\n.stb-wrapper {\n  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n  color: #0f172a;\n  padding: 4px;\n}\n.stb-header {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n  margin-bottom: 16px;\n}\n.stb-title {\n  margin: 0;\n  font-size: 1.5rem;\n  font-weight: 700;\n  color: #0f172a;\n}\n.stb-subtitle {\n  margin: 4px 0 0;\n  font-size: 0.875rem;\n  color: #64748b;\n}\n.stb-actions {\n  display: flex;\n  gap: 8px;\n}\n.stb-btn {\n  border: none;\n  border-radius: 8px;\n  padding: 9px 14px;\n  font-size: 0.85rem;\n  font-weight: 600;\n  cursor: pointer;\n  transition: opacity 0.15s;\n}\n.stb-btn:hover { opacity: 0.9; }\n.stb-btn-primary { background: #0f766e; color: #ffffff; }\n.stb-btn-secondary { background: #e2e8f0; color: #1e293b; }\n.stb-btn-danger { background: #dc2626; color: #ffffff; }\n.stb-error-banner {\n  background: #fee2e2;\n  border: 1px solid #fca5a5;\n  color: #991b1b;\n  padding: 10px 14px;\n  border-radius: 8px;\n  margin-bottom: 14px;\n  font-size: 0.875rem;\n}\n.stb-grid-4 {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 14px;\n}\n.stb-mt { margin-top: 16px; }\n.stb-card, .stb-stat-card {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  padding: 16px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n.stb-card-label, .stb-stat-label {\n  font-size: 0.78rem;\n  font-weight: 600;\n  text-transform: uppercase;\n  letter-spacing: 0.04em;\n  color: #64748b;\n  margin-bottom: 8px;\n}\n.stb-status-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.stb-dot {\n  width: 11px;\n  height: 11px;\n  border-radius: 50%;\n  display: inline-block;\n}\n.dot-green { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }\n.dot-red { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2); }\n.stb-status-text {\n  font-size: 1.05rem;\n  font-weight: 700;\n}\n.stb-meta {\n  margin-top: 6px;\n  font-size: 0.8rem;\n  color: #64748b;\n}\n.stb-led-strip {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.stb-led {\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  opacity: 0.22;\n  border: 1px solid rgba(0, 0, 0, 0.15);\n}\n.led-red { background: #ef4444; }\n.led-yellow { background: #eab308; }\n.led-green { background: #22c55e; }\n.led-on { opacity: 1; box-shadow: 0 0 10px currentColor; }\n.led-red.led-on { box-shadow: 0 0 10px rgba(239, 68, 68, 0.75); }\n.led-yellow.led-on { box-shadow: 0 0 10px rgba(234, 179, 8, 0.8); }\n.led-green.led-on { box-shadow: 0 0 10px rgba(34, 197, 94, 0.75); }\n.led-blink { animation: stbPulse 0.7s infinite alternate; }\n@keyframes stbPulse { from { opacity: 0.25; } to { opacity: 1; } }\n.stb-led-name {\n  font-size: 0.88rem;\n  font-weight: 600;\n  margin-left: 4px;\n}\n.stb-stat-value {\n  font-size: 1.85rem;\n  font-weight: 800;\n  line-height: 1.15;\n}\n.text-green { color: #16a34a; }\n.text-blue { color: #2563eb; }\n.text-red { color: #dc2626; }\n.text-muted { color: #94a3b8; font-weight: 400; }\n.stb-table-header {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 12px;\n}\n.stb-section-title {\n  margin: 0;\n  font-size: 1.05rem;\n  font-weight: 700;\n}\n.stb-last-scan {\n  background: #f1f5f9;\n  padding: 6px 12px;\n  border-radius: 999px;\n  font-size: 0.82rem;\n}\n.stb-table-scroll {\n  overflow-x: auto;\n}\n.stb-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.875rem;\n}\n.stb-table th {\n  text-align: left;\n  padding: 10px 12px;\n  background: #f8fafc;\n  color: #475569;\n  font-weight: 600;\n  border-bottom: 2px solid #e2e8f0;\n}\n.stb-table td {\n  padding: 10px 12px;\n  border-bottom: 1px solid #f1f5f9;\n}\n.stb-empty {\n  text-align: center;\n  color: #94a3b8;\n  padding: 24px !important;\n}\n.stb-badge {\n  display: inline-block;\n  padding: 3px 9px;\n  border-radius: 999px;\n  font-size: 0.75rem;\n  font-weight: 700;\n}\n.badge-organic { background: #dcfce7; color: #166534; }\n.badge-inorganic { background: #dbeafe; color: #1e40af; }\n.badge-ok { background: #dcfce7; color: #15803d; }\n.badge-wrong { background: #fee2e2; color: #b91c1c; }\n.stb-conf { color: #64748b; font-size: 0.78rem; margin-left: 4px; }\n.stb-modal-backdrop {\n  position: fixed;\n  inset: 0;\n  background: rgba(15, 23, 42, 0.55);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  z-index: 9999;\n}\n.stb-modal {\n  background: #ffffff;\n  border-radius: 14px;\n  padding: 24px;\n  max-width: 400px;\n  width: 90%;\n  text-align: center;\n  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);\n}\n.stb-modal-icon {\n  width: 48px;\n  height: 48px;\n  margin: 0 auto 12px;\n  border-radius: 50%;\n  background: #fee2e2;\n  color: #dc2626;\n  font-size: 1.6rem;\n  font-weight: 800;\n  line-height: 48px;\n}\n.stb-modal-title { margin: 0 0 8px; font-size: 1.15rem; }\n.stb-modal-body { margin: 0 0 18px; color: #475569; font-size: 0.92rem; }\n</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1220,
+    "y": 300,
+    "wires": [
+      [
+        "fn_ui_action_handler"
+      ]
+    ]
+  },
+  {
+    "id": "ui_template_admin",
+    "type": "ui-template",
+    "z": "tab_smart_trash",
+    "group": "ui_group_admin",
+    "page": "",
+    "ui": "",
+    "name": "Smart Trash Admin Panel 2.0",
+    "order": 1,
+    "width": 12,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n  <div class=\"adm-wrapper\">\n    <!-- PIN Login Gate -->\n    <div v-if=\"!auth.authenticated\" class=\"adm-login-wrap\">\n      <div class=\"adm-login-card\">\n        <div class=\"adm-lock-badge\">ADMIN</div>\n        <h1 class=\"adm-login-title\">Akses Admin Smart Trash Bin</h1>\n        <p class=\"adm-login-sub\">Masukkan PIN Admin untuk mengakses manajemen database SQLite, ekspor CSV, grafik tren, dan diagnostik perangkat.</p>\n        <form @submit.prevent=\"submitLogin\" class=\"adm-login-form\">\n          <input\n            v-model=\"pinInput\"\n            type=\"password\"\n            inputmode=\"numeric\"\n            maxlength=\"16\"\n            placeholder=\"Masukkan PIN (default: 1234)\"\n            class=\"adm-input\"\n            autocomplete=\"off\"\n          />\n          <button type=\"submit\" class=\"adm-btn adm-btn-primary adm-btn-full\">Buka Panel Admin</button>\n        </form>\n        <p v-if=\"auth.error\" class=\"adm-login-error\">{{ auth.error }}</p>\n      </div>\n    </div>\n\n    <!-- Authenticated Admin Workspace -->\n    <div v-else>\n      <!-- Header -->\n      <div class=\"adm-header\">\n        <div>\n          <h1 class=\"adm-title\">Panel Admin &amp; Analitik Smart Trash Bin</h1>\n          <p class=\"adm-subtitle\">Manajemen Database SQLite, Grafik Tren &amp; Kepatuhan, serta Diagnostik Perangkat Real-Time</p>\n        </div>\n        <div class=\"adm-actions\">\n          <button class=\"adm-btn adm-btn-secondary\" @click=\"fetchAdminData\">Refresh Analitik</button>\n          <button class=\"adm-btn adm-btn-primary\" @click=\"exportCsv\" :disabled=\"logs.length === 0\">Export CSV ({{ logs.length }})</button>\n          <button class=\"adm-btn adm-btn-danger\" @click=\"confirmResetAll\">Reset Database</button>\n          <button class=\"adm-btn adm-btn-dark\" @click=\"logout\">Kunci Admin</button>\n        </div>\n      </div>\n\n      <!-- SQLite Error Banner -->\n      <div v-if=\"state.lastError\" class=\"adm-error-banner\">\n        <strong>SQLite Error:</strong> {{ state.lastError }}\n      </div>\n\n      <!-- Section 3A: Analytics & Trends -->\n      <div class=\"adm-grid-2\">\n        <!-- Compliance Donut & Lifetime KPI -->\n        <div class=\"adm-card\">\n          <h2 class=\"adm-section-title\">Tingkat Kepatuhan Pemilahan (Keseluruhan)</h2>\n          <p class=\"adm-meta\">Rasio pembuangan SESUAI vs TIDAK SESUAI dari seluruh log SQLite</p>\n          <div class=\"adm-donut-layout\">\n            <svg viewBox=\"0 0 120 120\" class=\"adm-donut-svg\">\n              <circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"none\" stroke=\"#fee2e2\" stroke-width=\"14\" />\n              <circle\n                cx=\"60\"\n                cy=\"60\"\n                r=\"46\"\n                fill=\"none\"\n                stroke=\"#16a34a\"\n                stroke-width=\"14\"\n                stroke-linecap=\"round\"\n                :stroke-dasharray=\"donutCircumference\"\n                :stroke-dashoffset=\"donutOffset\"\n                transform=\"rotate(-90 60 60)\"\n              />\n              <text x=\"60\" y=\"57\" text-anchor=\"middle\" class=\"adm-donut-pct\">{{ complianceRate }}%</text>\n              <text x=\"60\" y=\"73\" text-anchor=\"middle\" class=\"adm-donut-lbl\">SESUAI</text>\n            </svg>\n            <div class=\"adm-kpi-list\">\n              <div class=\"adm-kpi-row\"><span>Total Seluruh Log</span><strong>{{ summary.totalAll }}</strong></div>\n              <div class=\"adm-kpi-row\"><span>Total Organik</span><strong class=\"text-green\">{{ summary.organicAll }}</strong></div>\n              <div class=\"adm-kpi-row\"><span>Total Anorganik</span><strong class=\"text-blue\">{{ summary.inorganicAll }}</strong></div>\n              <div class=\"adm-kpi-row\"><span>Sesuai</span><strong class=\"text-green\">{{ summary.matchAll }}</strong></div>\n              <div class=\"adm-kpi-row\"><span>Tidak Sesuai</span><strong class=\"text-red\">{{ summary.mismatchAll }}</strong></div>\n            </div>\n          </div>\n        </div>\n\n        <!-- 7-Day Trend Bar Chart -->\n        <div class=\"adm-card\">\n          <div class=\"adm-chart-header\">\n            <div>\n              <h2 class=\"adm-section-title\">Tren Pembuangan 7 Hari Terakhir</h2>\n              <p class=\"adm-meta\">Perbandingan sampah Organik vs Anorganik per tanggal</p>\n            </div>\n            <div class=\"adm-legend\">\n              <span><i class=\"adm-leg-box bg-green\"></i>Organik</span>\n              <span><i class=\"adm-leg-box bg-blue\"></i>Anorganik</span>\n            </div>\n          </div>\n          <div v-if=\"trends.length === 0\" class=\"adm-empty-chart\">Belum ada data tren harian.</div>\n          <div v-else class=\"adm-bars-wrap\">\n            <div v-for=\"item in trends\" :key=\"item.day\" class=\"adm-bar-col\">\n              <div class=\"adm-bar-pair\">\n                <div class=\"adm-bar bg-green\" :style=\"{ height: barHeight(item.organic) }\" :title=\"'Organik: ' + item.organic\">\n                  <span v-if=\"item.organic > 0\" class=\"adm-bar-val\">{{ item.organic }}</span>\n                </div>\n                <div class=\"adm-bar bg-blue\" :style=\"{ height: barHeight(item.inorganic) }\" :title=\"'Anorganik: ' + item.inorganic\">\n                  <span v-if=\"item.inorganic > 0\" class=\"adm-bar-val\">{{ item.inorganic }}</span>\n                </div>\n              </div>\n              <div class=\"adm-bar-date\">{{ item.day.slice(5) }}</div>\n              <div class=\"adm-bar-sub\" :title=\"'Sesuai: ' + item.match_count + ' | Tidak Sesuai: ' + item.mismatch_count\">\n                {{ item.match_count }}/{{ item.total }}\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <!-- Section 3B: Device Diagnostics -->\n      <div class=\"adm-grid-2 adm-mt\">\n        <div class=\"adm-card\">\n          <h2 class=\"adm-section-title\">Diagnostik ESP32 Edge Controller</h2>\n          <div class=\"adm-diag-grid\">\n            <div class=\"adm-diag-item\">\n              <span>Status Koneksi</span>\n              <strong :class=\"state.esp32Online ? 'text-green' : 'text-red'\">{{ state.esp32Online ? 'ONLINE' : 'OFFLINE' }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>State Machine</span>\n              <strong>{{ state.esp32State }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Sinyal Wi-Fi (RSSI)</span>\n              <strong>{{ state.wifiRssi !== null ? state.wifiRssi + ' dBm (' + rssiLabel(state.wifiRssi) + ')' : '-' }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>LED &amp; Buzzer</span>\n              <strong>{{ state.activeLed }} | Buzzer: {{ state.buzzerActive ? 'ON' : 'OFF' }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Uptime ESP32</span>\n              <strong>{{ formatSeconds(Math.floor((state.esp32UptimeMs || 0) / 1000)) }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Heartbeat Terakhir</span>\n              <strong>{{ formatTimestamp(state.esp32LastSeen) }}</strong>\n            </div>\n          </div>\n        </div>\n\n        <div class=\"adm-card\">\n          <h2 class=\"adm-section-title\">Diagnostik Python YOLO Vision</h2>\n          <div class=\"adm-diag-grid\">\n            <div class=\"adm-diag-item\">\n              <span>Status Layanan</span>\n              <strong :class=\"state.pythonOnline ? 'text-green' : 'text-red'\">{{ state.pythonOnline ? 'ONLINE' : 'OFFLINE' }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Kamera OpenCV</span>\n              <strong :class=\"state.cameraReady ? 'text-green' : 'text-red'\">{{ state.cameraReady ? 'Siap' : 'Tidak Siap' }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Model YOLO Aktif</span>\n              <strong>{{ state.pythonModel || '-' }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Deteksi Terakhir</span>\n              <strong>{{ state.lastScanLabel }} ({{ state.lastScanCategory }})</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Uptime Python</span>\n              <strong>{{ formatSeconds(state.pythonUptimeS || 0) }}</strong>\n            </div>\n            <div class=\"adm-diag-item\">\n              <span>Heartbeat Terakhir</span>\n              <strong>{{ formatTimestamp(state.pythonLastSeen) }}</strong>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <!-- Section 1: Filter & Log Management Table -->\n      <div class=\"adm-card adm-mt\">\n        <div class=\"adm-table-head\">\n          <div>\n            <h2 class=\"adm-section-title\">Manajemen Riwayat Pembuangan (SQLite)</h2>\n            <p class=\"adm-meta\">Filter berdasarkan tanggal, kategori, status kesesuaian, atau kata kunci objek (maks. 500 baris)</p>\n          </div>\n        </div>\n\n        <div class=\"adm-filter-bar\">\n          <div class=\"adm-field\">\n            <label>Dari Tanggal</label>\n            <input type=\"date\" v-model=\"filters.startDate\" class=\"adm-input-sm\" />\n          </div>\n          <div class=\"adm-field\">\n            <label>Sampai Tanggal</label>\n            <input type=\"date\" v-model=\"filters.endDate\" class=\"adm-input-sm\" />\n          </div>\n          <div class=\"adm-field\">\n            <label>Kategori</label>\n            <select v-model=\"filters.type\" class=\"adm-input-sm\">\n              <option value=\"ALL\">Semua</option>\n              <option value=\"ORGANIK\">ORGANIK</option>\n              <option value=\"ANORGANIK\">ANORGANIK</option>\n            </select>\n          </div>\n          <div class=\"adm-field\">\n            <label>Kesesuaian</label>\n            <select v-model=\"filters.status\" class=\"adm-input-sm\">\n              <option value=\"ALL\">Semua</option>\n              <option value=\"SESUAI\">SESUAI</option>\n              <option value=\"TIDAK_SESUAI\">TIDAK_SESUAI</option>\n            </select>\n          </div>\n          <div class=\"adm-field adm-field-grow\">\n            <label>Cari Objek</label>\n            <input type=\"text\" v-model=\"filters.search\" placeholder=\"mis. bottle, banana...\" class=\"adm-input-sm\" @keyup.enter=\"fetchAdminData\" />\n          </div>\n          <div class=\"adm-filter-btns\">\n            <button class=\"adm-btn adm-btn-primary\" @click=\"fetchAdminData\">Terapkan Filter</button>\n            <button class=\"adm-btn adm-btn-secondary\" @click=\"resetFilters\">Reset Filter</button>\n          </div>\n        </div>\n\n        <div class=\"adm-table-scroll\">\n          <table class=\"adm-table\">\n            <thead>\n              <tr>\n                <th>ID</th>\n                <th>Tanggal &amp; Waktu</th>\n                <th>Hasil Kamera</th>\n                <th>Objek</th>\n                <th>Tempat Sampah</th>\n                <th>Status</th>\n                <th>Aksi</th>\n              </tr>\n            </thead>\n            <tbody>\n              <tr v-if=\"logs.length === 0\">\n                <td colspan=\"7\" class=\"adm-empty\">Tidak ada log yang cocok dengan filter saat ini.</td>\n              </tr>\n              <tr v-for=\"row in logs\" :key=\"row.id\">\n                <td>#{{ row.id }}</td>\n                <td>{{ row.disposal_time }}</td>\n                <td>\n                  <span :class=\"['adm-badge', row.detected_type === 'ORGANIK' ? 'badge-organic' : 'badge-inorganic']\">\n                    {{ row.detected_type }}\n                  </span>\n                </td>\n                <td>\n                  {{ row.detected_label || '-' }}\n                  <span v-if=\"row.confidence\" class=\"adm-conf\">({{ Math.round(row.confidence * 100) }}%)</span>\n                </td>\n                <td>\n                  <span :class=\"['adm-badge', row.bin_used === 'ORGANIK' ? 'badge-organic' : 'badge-inorganic']\">\n                    {{ row.bin_used }}\n                  </span>\n                </td>\n                <td>\n                  <span :class=\"['adm-badge', row.compliance_status === 'SESUAI' ? 'badge-ok' : 'badge-wrong']\">\n                    {{ row.compliance_status === 'SESUAI' ? 'SESUAI' : 'TIDAK SESUAI' }}\n                  </span>\n                </td>\n                <td>\n                  <button class=\"adm-btn-xs adm-btn-danger\" @click=\"confirmDeleteRow(row)\">Hapus</button>\n                </td>\n              </tr>\n            </tbody>\n          </table>\n        </div>\n      </div>\n    </div>\n\n    <!-- Fallback Confirmation Modal (when SweetAlert2 CDN is offline) -->\n    <div v-if=\"confirmModal.visible\" class=\"adm-modal-backdrop\">\n      <div class=\"adm-modal\">\n        <h3 class=\"adm-modal-title\">{{ confirmModal.title }}</h3>\n        <p class=\"adm-modal-body\">{{ confirmModal.message }}</p>\n        <div class=\"adm-modal-actions\">\n          <button class=\"adm-btn adm-btn-secondary\" @click=\"confirmModal.visible = false\">Batal</button>\n          <button class=\"adm-btn adm-btn-danger\" @click=\"runConfirmedModal\">Ya, Lanjutkan</button>\n        </div>\n      </div>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      pinInput: \"\",\n      auth: {\n        authenticated: false,\n        token: \"\",\n        error: \"\"\n      },\n      state: {\n        brokerConnected: false,\n        esp32Online: false,\n        esp32LastSeen: 0,\n        esp32State: \"STANDBY\",\n        esp32UptimeMs: 0,\n        activeLed: \"YELLOW\",\n        buzzerActive: false,\n        wifiRssi: null,\n        pythonOnline: false,\n        pythonLastSeen: 0,\n        cameraReady: false,\n        pythonModel: \"yolov8n.pt\",\n        pythonUptimeS: 0,\n        lastScanLabel: \"-\",\n        lastScanCategory: \"-\",\n        lastError: \"\"\n      },\n      filters: {\n        startDate: \"\",\n        endDate: \"\",\n        type: \"ALL\",\n        status: \"ALL\",\n        search: \"\"\n      },\n      logs: [],\n      trends: [],\n      summary: {\n        totalAll: 0,\n        organicAll: 0,\n        inorganicAll: 0,\n        matchAll: 0,\n        mismatchAll: 0\n      },\n      confirmModal: {\n        visible: false,\n        title: \"\",\n        message: \"\",\n        onConfirm: null\n      }\n    };\n  },\n  computed: {\n    complianceRate() {\n      if (!this.summary.totalAll) return 0;\n      return Math.round((this.summary.matchAll / this.summary.totalAll) * 100);\n    },\n    donutCircumference() {\n      return 2 * Math.PI * 46;\n    },\n    donutOffset() {\n      const pct = this.summary.totalAll ? (this.summary.matchAll / this.summary.totalAll) : 0;\n      return this.donutCircumference * (1 - pct);\n    },\n    maxTrendVal() {\n      let m = 1;\n      for (const item of this.trends) {\n        if (item.organic > m) m = item.organic;\n        if (item.inorganic > m) m = item.inorganic;\n      }\n      return m;\n    }\n  },\n  watch: {\n    msg: {\n      deep: true,\n      handler(newMsg) {\n        if (!newMsg || !newMsg.payload) return;\n        const data = newMsg.payload;\n        if (data.type === \"dashboard_state\" && data.state) {\n          this.state = { ...this.state, ...data.state };\n        } else if (data.type === \"admin_auth\") {\n          this.auth.authenticated = Boolean(data.authenticated);\n          this.auth.error = data.error || \"\";\n          if (data.authenticated && data.token) {\n            this.auth.token = data.token;\n            this.saveToken(data.token);\n          } else if (!data.authenticated) {\n            this.auth.token = \"\";\n            this.saveToken(\"\");\n          }\n        } else if (data.type === \"admin_logs\") {\n          this.logs = Array.isArray(data.rows) ? data.rows : [];\n        } else if (data.type === \"admin_trends\") {\n          this.trends = Array.isArray(data.trends) ? data.trends : [];\n        } else if (data.type === \"admin_summary\" && data.summary) {\n          this.summary = { ...this.summary, ...data.summary };\n        } else if (data.type === \"admin_action_done\") {\n          this.fetchAdminData();\n        }\n      }\n    }\n  },\n  mounted() {\n    this.loadSweetAlert();\n    const saved = this.loadToken();\n    if (saved) {\n      this.auth.token = saved;\n      this.send({\n        payload: {\n          action: \"verify_session\",\n          token: saved,\n          filters: this.filters\n        }\n      });\n    }\n  },\n  methods: {\n    loadSweetAlert() {\n      if (typeof window !== \"undefined\" && !window.Swal && !document.getElementById(\"swal2-cdn-script\")) {\n        const script = document.createElement(\"script\");\n        script.id = \"swal2-cdn-script\";\n        script.src = \"https://cdn.jsdelivr.net/npm/sweetalert2@11\";\n        script.async = true;\n        document.head.appendChild(script);\n      }\n    },\n    saveToken(tok) {\n      try {\n        if (typeof window !== \"undefined\" && window.sessionStorage) {\n          if (tok) window.sessionStorage.setItem(\"stb_admin_token\", tok);\n          else window.sessionStorage.removeItem(\"stb_admin_token\");\n        }\n      } catch (e) {}\n    },\n    loadToken() {\n      try {\n        if (typeof window !== \"undefined\" && window.sessionStorage) {\n          return window.sessionStorage.getItem(\"stb_admin_token\") || \"\";\n        }\n      } catch (e) {}\n      return \"\";\n    },\n    submitLogin() {\n      this.auth.error = \"\";\n      this.send({\n        payload: {\n          action: \"login\",\n          pin: this.pinInput,\n          filters: this.filters\n        }\n      });\n      this.pinInput = \"\";\n    },\n    logout() {\n      this.send({ payload: { action: \"logout\", token: this.auth.token } });\n    },\n    fetchAdminData() {\n      if (!this.auth.token) return;\n      this.send({\n        payload: {\n          action: \"admin_query\",\n          token: this.auth.token,\n          filters: this.filters\n        }\n      });\n    },\n    resetFilters() {\n      this.filters = { startDate: \"\", endDate: \"\", type: \"ALL\", status: \"ALL\", search: \"\" };\n      this.fetchAdminData();\n    },\n    barHeight(val) {\n      const pct = Math.round((Number(val || 0) / this.maxTrendVal) * 100);\n      return Math.max(pct, val > 0 ? 10 : 2) + \"%\";\n    },\n    rssiLabel(rssi) {\n      if (rssi >= -60) return \"Kuat\";\n      if (rssi >= -75) return \"Baik\";\n      return \"Lemah\";\n    },\n    formatSeconds(totalSec) {\n      const s = Math.max(0, Number(totalSec || 0));\n      const h = String(Math.floor(s / 3600)).padStart(2, \"0\");\n      const m = String(Math.floor((s % 3600) / 60)).padStart(2, \"0\");\n      const sec = String(s % 60).padStart(2, \"0\");\n      return `${h}:${m}:${sec}`;\n    },\n    formatTimestamp(ts) {\n      if (!ts) return \"-\";\n      const d = new Date(ts);\n      const pad = (n) => String(n).padStart(2, \"0\");\n      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;\n    },\n    askConfirm(title, message, onConfirm) {\n      if (typeof window !== \"undefined\" && window.Swal) {\n        window.Swal.fire({\n          title,\n          text: message,\n          icon: \"warning\",\n          showCancelButton: true,\n          confirmButtonColor: \"#dc2626\",\n          cancelButtonColor: \"#64748b\",\n          confirmButtonText: \"Ya, Hapus\",\n          cancelButtonText: \"Batal\"\n        }).then((res) => {\n          if (res.isConfirmed) onConfirm();\n        });\n      } else {\n        this.confirmModal = { visible: true, title, message, onConfirm };\n      }\n    },\n    runConfirmedModal() {\n      const fn = this.confirmModal.onConfirm;\n      this.confirmModal.visible = false;\n      if (typeof fn === \"function\") fn();\n    },\n    confirmDeleteRow(row) {\n      this.askConfirm(\n        `Hapus Log #${row.id}?`,\n        `Data ${row.detected_type} (${row.disposal_time}) akan dihapus permanen dari SQLite.`,\n        () => {\n          this.send({\n            payload: {\n              action: \"delete_log\",\n              token: this.auth.token,\n              id: row.id\n            }\n          });\n        }\n      );\n    },\n    confirmResetAll() {\n      this.askConfirm(\n        \"Reset Seluruh Database?\",\n        \"Semua riwayat pembuangan di tabel SQLite akan dihapus permanen. Lanjutkan?\",\n        () => {\n          this.send({\n            payload: {\n              action: \"reset_logs\",\n              token: this.auth.token\n            }\n          });\n        }\n      );\n    },\n    exportCsv() {\n      if (!this.logs.length) return;\n      const headers = [\"id\", \"disposal_time\", \"request_id\", \"detected_type\", \"detected_label\", \"confidence\", \"bin_used\", \"compliance_status\"];\n      const escapeCell = (v) => `\"${String(v ?? \"\").replace(/\"/g, '\"\"')}\"`;\n      const lines = [headers.join(\",\")];\n      for (const r of this.logs) {\n        lines.push(headers.map((h) => escapeCell(r[h])).join(\",\"));\n      }\n      const blob = new Blob([\"\\uFEFF\" + lines.join(\"\\n\")], { type: \"text/csv;charset=utf-8;\" });\n      const url = URL.createObjectURL(blob);\n      const a = document.createElement(\"a\");\n      const today = new Date().toISOString().slice(0, 10);\n      a.href = url;\n      a.download = `smart_trash_logs_${today}.csv`;\n      document.body.appendChild(a);\n      a.click();\n      document.body.removeChild(a);\n      URL.revokeObjectURL(url);\n    }\n  }\n};\n</script>\n\n<style>\n.adm-wrapper { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; padding: 4px; }\n.adm-login-wrap { display: flex; justify-content: center; align-items: center; min-height: 62vh; }\n.adm-login-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); }\n.adm-lock-badge { display: inline-block; background: #ccfbf1; color: #0f766e; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }\n.adm-login-title { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; }\n.adm-login-sub { margin: 0 0 18px; font-size: 0.85rem; color: #64748b; line-height: 1.45; }\n.adm-login-form { display: flex; flex-direction: column; gap: 10px; }\n.adm-input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }\n.adm-login-error { margin: 12px 0 0; color: #dc2626; font-size: 0.85rem; font-weight: 600; }\n.adm-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }\n.adm-title { margin: 0; font-size: 1.45rem; font-weight: 700; }\n.adm-subtitle { margin: 4px 0 0; font-size: 0.85rem; color: #64748b; }\n.adm-actions { display: flex; flex-wrap: wrap; gap: 8px; }\n.adm-btn { border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }\n.adm-btn:disabled { opacity: 0.5; cursor: not-allowed; }\n.adm-btn-full { width: 100%; }\n.adm-btn-primary { background: #0f766e; color: #fff; }\n.adm-btn-secondary { background: #e2e8f0; color: #1e293b; }\n.adm-btn-danger { background: #dc2626; color: #fff; }\n.adm-btn-dark { background: #1e293b; color: #fff; }\n.adm-btn-xs { border: none; border-radius: 6px; padding: 4px 9px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }\n.adm-error-banner { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.875rem; }\n.adm-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }\n.adm-mt { margin-top: 16px; }\n.adm-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }\n.adm-section-title { margin: 0; font-size: 1.05rem; font-weight: 700; }\n.adm-meta { margin: 4px 0 0; font-size: 0.8rem; color: #64748b; }\n.adm-donut-layout { display: flex; align-items: center; gap: 20px; margin-top: 14px; flex-wrap: wrap; }\n.adm-donut-svg { width: 132px; height: 132px; flex-shrink: 0; }\n.adm-donut-pct { font-size: 1.25rem; font-weight: 800; fill: #0f172a; }\n.adm-donut-lbl { font-size: 0.58rem; font-weight: 700; fill: #64748b; letter-spacing: 0.06em; }\n.adm-kpi-list { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 8px; }\n.adm-kpi-row { display: flex; justify-content: space-between; font-size: 0.88rem; padding-bottom: 5px; border-bottom: 1px dashed #e2e8f0; }\n.adm-chart-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }\n.adm-legend { display: flex; gap: 12px; font-size: 0.78rem; color: #475569; }\n.adm-leg-box { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }\n.bg-green { background: #16a34a; }\n.bg-blue { background: #2563eb; }\n.adm-empty-chart { height: 150px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.88rem; }\n.adm-bars-wrap { display: flex; align-items: flex-end; justify-content: space-around; height: 165px; margin-top: 14px; padding-top: 16px; border-bottom: 1px solid #cbd5e1; gap: 8px; }\n.adm-bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }\n.adm-bar-pair { display: flex; align-items: flex-end; gap: 4px; height: 115px; width: 100%; justify-content: center; }\n.adm-bar { width: 18px; border-radius: 4px 4px 0 0; position: relative; transition: height 0.25s; display: flex; justify-content: center; }\n.adm-bar-val { position: absolute; top: -16px; font-size: 0.7rem; font-weight: 700; color: #334155; }\n.adm-bar-date { margin-top: 6px; font-size: 0.75rem; font-weight: 600; color: #334155; }\n.adm-bar-sub { font-size: 0.68rem; color: #64748b; margin-bottom: 4px; }\n.adm-diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 12px; }\n.adm-diag-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }\n.adm-diag-item span { font-size: 0.74rem; color: #64748b; font-weight: 600; text-transform: uppercase; }\n.adm-diag-item strong { font-size: 0.88rem; color: #0f172a; }\n.adm-filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 14px 0; padding: 12px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }\n.adm-field { display: flex; flex-direction: column; gap: 4px; }\n.adm-field label { font-size: 0.74rem; font-weight: 600; color: #475569; }\n.adm-field-grow { flex: 1; min-width: 150px; }\n.adm-input-sm { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; background: #fff; }\n.adm-filter-btns { display: flex; gap: 6px; }\n.adm-table-scroll { overflow-x: auto; }\n.adm-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }\n.adm-table th { text-align: left; padding: 10px 12px; background: #f8fafc; color: #475569; font-weight: 600; border-bottom: 2px solid #e2e8f0; }\n.adm-table td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; }\n.adm-empty { text-align: center; color: #94a3b8; padding: 24px !important; }\n.adm-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }\n.badge-organic { background: #dcfce7; color: #166534; }\n.badge-inorganic { background: #dbeafe; color: #1e40af; }\n.badge-ok { background: #dcfce7; color: #15803d; }\n.badge-wrong { background: #fee2e2; color: #b91c1c; }\n.adm-conf { color: #64748b; font-size: 0.76rem; margin-left: 4px; }\n.text-green { color: #16a34a; } .text-blue { color: #2563eb; } .text-red { color: #dc2626; }\n.adm-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 9999; }\n.adm-modal { background: #fff; border-radius: 14px; padding: 22px; max-width: 390px; width: 90%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }\n.adm-modal-title { margin: 0 0 8px; font-size: 1.1rem; }\n.adm-modal-body { margin: 0 0 18px; color: #475569; font-size: 0.9rem; }\n.adm-modal-actions { display: flex; justify-content: center; gap: 10px; }\n</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1220,
+    "y": 500,
+    "wires": [
+      [
+        "fn_admin_controller"
+      ]
+    ]
+  }
+]
