@@ -5,8 +5,8 @@
 // ============================================================================
 // Wi-Fi Configuration (Update with your local network credentials)
 // ============================================================================
-#define WIFI_SSID               "Kost Arie"
-#define WIFI_PASSWORD           "anakpiak"
+#define WIFI_SSID               "surya"
+#define WIFI_PASSWORD           "surya2141"
 #define WIFI_RECONNECT_MS       5000UL
 
 // ============================================================================
